@@ -3624,7 +3624,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3190bcb461d841748a8138c24fca9fa8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unlockScheduleController: {fileID: 1900000003}
+  <UnitSpawnInterval>k__BackingField: 0.5
   timeBetweenWaves: 10
+  healthUpgradeMultiplier: 1.25
   unitShopMenu: {fileID: 869074699}
 --- !u!1 &1672618633
 GameObject:
@@ -4314,6 +4317,53 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1870970233}
   m_CullTransparentMesh: 1
+--- !u!1 &1900000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900000002}
+  - component: {fileID: 1900000003}
+  m_Layer: 0
+  m_Name: UnlockScheduleController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1900000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1900000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5885eeb271114f70ad3cc95ef003bfb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  waveSpawner: {fileID: 1654633878}
+  unitsUnlockScheduleStorage: {fileID: 11400000, guid: 464bf2e45f39482cb28665af45cf5d34, type: 2}
+  towersUnlockScheduleStorage: {fileID: 11400000, guid: 71b34d9626ea44d6b25505c7ead09f5a, type: 2}
 --- !u!1 &1929067046
 GameObject:
   m_ObjectHideFlags: 0
@@ -4724,20 +4774,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff945479a8ed1ff4eb5bdd6a50301488, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  unlockScheduleController: {fileID: 1900000003}
   mapController: {fileID: 705115995}
   waveSpawner: {fileID: 1654633878}
   effectBuildingPrefab: {fileID: 358637981425055526, guid: 8eb503696b886e04faff8fc0f480d473, type: 3}
   timeEffectBuilding: 1
   decisionAlgorithm: 1
-  timeLimitSeconds: 4
+  decisionTimeShare: 0.9
   useSeed: 0
   seed: 0
   balanceWeight: 1
   fireDensityWeight: 1
-  difficultyLevel: 0.7
+  difficultyLevel: 1
+  minDifficultyLevel: 0.85
   adaptiveDifficulty: 1
   targetCastleDamage: 10
-  regulatorStep: 0.02
+  regulatorStep: 0.03
+  waveNumbersForThreatForecast: 3
 --- !u!1 &2101387946
 GameObject:
   m_ObjectHideFlags: 0
@@ -5167,6 +5220,7 @@ SceneRoots:
   - {fileID: 179419893}
   - {fileID: 1654633876}
   - {fileID: 2059914250}
+  - {fileID: 1900000002}
   - {fileID: 2110826532}
   - {fileID: 1068742689}
   - {fileID: 2036813347}

@@ -1,9 +1,7 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 
 using UnityEngine;
 
-using TowerDefense.Main.Units;
 using TowerDefense.Main.UI.UnitMenu;
 
 
@@ -11,15 +9,13 @@ namespace TowerDefense.Main.Managers.WaveSpawners
 {
     public class PlayerWaveSpawner : WaveSpawner
     {
+        [Header("ShopMenu")]
         [SerializeField]
         private UnitShopMenu unitShopMenu;
 
         public override void Initialize(Transform spawn)
         {
             base.Initialize(spawn);
-
-            availableUnit = new List<UnitType>();
-            availablePrices = new Dictionary<UnitType, int>();
         }
 
         void Update()
@@ -54,7 +50,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
             for (int i = 0; i < nextWave.Count; i++)
             {
                 SpawnUnit(nextWave[i]);
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSeconds(UnitSpawnInterval);
             }
 
             AllCurrentWaveUnitsSpawned = true;

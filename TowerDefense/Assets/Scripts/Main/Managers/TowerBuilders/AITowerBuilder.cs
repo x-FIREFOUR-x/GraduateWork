@@ -8,17 +8,22 @@ using UnityEngine;
 using TowerDefense.Storage;
 using TowerDefense.Main.Map;
 using TowerDefense.Main.Map.Buildings;
+using TowerDefense.Main.Map.Path;
 using TowerDefense.Main.Map.Tile;
 using TowerDefense.Main.Managers.WaveSpawners;
 using TowerDefense.Main.Towers;
+using TowerDefense.Main.Units;
 using TowerDefense.Opponents.Defender.State;
 using TowerDefense.Opponents.Defender.Strategies;
+using TowerDefense.Opponents.SimulationBridge;
 
 
 namespace TowerDefense.Main.Managers.TowerBuilders
 {
-    public class AITowerBuilder : MonoBehaviour
+    public class AITowerBuilder : TowerBuilder
     {
+        public const string SimulationInputFileName = "simulation-input-defender.json";
+
         public enum DefenderDecisionAlgorithm
         {
             OriginalGa = 0,
@@ -51,8 +56,8 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         [Header("Decision")]
         [SerializeField]
         private DefenderDecisionAlgorithm decisionAlgorithm = DefenderDecisionAlgorithm.OriginalGa;
-        [SerializeField]
-        private float timeLimitSeconds = 1f;
+        [SerializeField, Range(0.1f, 1f)]
+        private float decisionTimeShare = 0.9f;
         [SerializeField]
         private bool useSeed = false;
         [SerializeField]
@@ -64,15 +69,19 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
         [Header("NSGA-II")]
         [SerializeField, Range(0f, 1f)]
-        private float difficultyLevel = 0.7f;
+        private float difficultyLevel = 1.0f;
         [SerializeField, Range(0f, 1f)]
-        private float minDifficultyLevel = 0.5f;
+        private float minDifficultyLevel = 0.9f;
         [SerializeField]
         private bool adaptiveDifficulty = true;
         [SerializeField]
         private float targetCastleDamage = 10f;
         [SerializeField]
-        private float regulatorStep = 0.02f;
+        private float regulatorStep = 0.05f;
+
+        [Header("Expected wave")]
+        [SerializeField, Min(0)]
+        private int waveNumbersForThreatForecast = 3;
 
         private TowersStorage towersStorage;
         private PathCoverageMap coverageMap;
@@ -81,9 +90,6 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         private Task<List<DefenderGene>> decisionTask;
         private int? castleHealthAtLastDecision;
 
-        private List<TowerType> availableTowersTypes;
-        private Dictionary<TowerType, int> availableTowersPrices;
-
         private int countBuildedTowerList = 0;
 
 
@@ -91,9 +97,6 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         {
             towersStorage = Resources.Load<TowersStorage>($"{nameof(TowersStorage)}");
             tilesMap = mapController.TilesMap;
-
-            availableTowersTypes = new List<TowerType>();
-            availableTowersPrices = new Dictionary<TowerType, int>();
 
             coverageMap = PathCoverageMap.Build(tilesMap, towersStorage.Towers.Select(tower => tower.GetComponent<Tower>()));
             decisionStrategy = CreateStrategy();
@@ -119,7 +122,7 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
         private IDefenceDecisionStrategy CreateStrategy()
         {
-            TimeSpan timeLimit = TimeSpan.FromSeconds(timeLimitSeconds);
+            TimeSpan timeLimit = TimeSpan.FromSeconds(waveSpawner.TimeBetweenWaves * decisionTimeShare);
             int? strategySeed = useSeed ? seed : (int?)null;
 
             switch (decisionAlgorithm)
@@ -137,18 +140,20 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
         private void StartDecision()
         {
-            UpdateAvailableTower();
             ReportCastleDamage();
 
+            List<DefenderGene> builtTowers = CollectBuiltTowers();
             DefenderSnapshot snapshot = new DefenderSnapshot(
-                availableTowersTypes,
-                availableTowersPrices,
+                unlockScheduleController.UnlockedTowers,
+                unlockScheduleController.TowerPrices,
                 CollectFreeCells(),
-                CollectBuiltTowers(),
-                waveSpawner.AvailableUnits,
+                builtTowers,
+                unlockScheduleController.UnlockedUnits,
                 TargetShares,
                 coverageMap,
-                Mathf.Max(0, PlayerStats.MoneyDefender));
+                Mathf.Max(0, PlayerStats.MoneyDefender),
+                CreateSimulationRequest(builtTowers),
+                ExpectedWave());
 
             if (snapshot.CandidateGenes.Count == 0)
             {
@@ -158,6 +163,26 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
             decisionSnapshot = snapshot;
             decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot));
+        }
+
+        private SimulationRequest CreateSimulationRequest(IEnumerable<DefenderGene> builtTowers)
+        {
+            string inputPath = SimulationInputDataWriter.Write(tilesMap, PathGraphHolder.Graph, waveSpawner, SimulationInputFileName);
+            return new SimulationRequest(inputPath, builtTowers.Select(SimulationTowerPlacementConverter.Of), int.MaxValue, waveSpawner.WaveNumber);
+        }
+
+        private List<UnitType> ExpectedWave()
+        {
+            List<UnitType> wave = waveSpawner.LastWave.ToList();
+            List<UnitType> missingUnitTypes = unlockScheduleController.UnlockedUnitsAt(waveSpawner.WaveNumber + waveNumbersForThreatForecast).Where(unit => !wave.Contains(unit)).ToList();
+            if (missingUnitTypes.Count == 0)
+                return wave;
+
+            int waveCost = Mathf.Max(wave.Sum(unit => unlockScheduleController.UnitPrices.TryGetValue(unit, out int price) ? price : 0), PlayerStats.MoneyAttacker);
+            int costPerMissingUnit = waveCost / (missingUnitTypes.Count + (wave.Count > 0 ? 1 : 0));
+            foreach (UnitType unit in missingUnitTypes)
+                wave.AddRange(Enumerable.Repeat(unit, Mathf.Max(1, costPerMissingUnit / unlockScheduleController.UnitPrices[unit])));
+            return wave;
         }
 
         private List<DefenderGene> TakeDecision()
@@ -178,34 +203,6 @@ namespace TowerDefense.Main.Managers.TowerBuilders
             if (castleHealthAtLastDecision.HasValue)
                 decisionStrategy.OnWaveFinished(Mathf.Max(0, castleHealthAtLastDecision.Value - castleHealth));
             castleHealthAtLastDecision = castleHealth;
-        }
-
-        private void UpdateAvailableTower()
-        {
-            switch (countBuildedTowerList)
-            {
-                case 0:
-                    AddAvailableTower(TowerType.BallistaTower);
-                    break;
-                case 2:
-                    AddAvailableTower(TowerType.ArcherTower);
-                    break;
-                case 4:
-                    AddAvailableTower(TowerType.CatapultTower);
-                    break;
-                case 6:
-                    AddAvailableTower(TowerType.IceMageTower);
-                    break;
-
-                default:
-                    break;
-            }
-        }
-
-        private void AddAvailableTower(TowerType towerType)
-        {
-            availableTowersTypes.Add(towerType);
-            availableTowersPrices[towerType] = towersStorage.Towers[(int)towerType].GetComponent<Tower>().Price;
         }
 
         private void BuildTowers(IEnumerable<DefenderGene> towers)

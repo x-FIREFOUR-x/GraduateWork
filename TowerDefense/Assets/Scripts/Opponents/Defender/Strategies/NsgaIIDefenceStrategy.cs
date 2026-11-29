@@ -59,11 +59,12 @@ namespace TowerDefense.Opponents.Defender.Strategies
             if (!_adaptiveDifficulty)
                 return;
 
-            double difficultyLevel = DifficultyLevel + _regulatorStep * (castleDamage - _targetCastleDamage);
+            double relativeError = (castleDamage - _targetCastleDamage) / Math.Max(1, _targetCastleDamage);
+            double difficultyLevel = DifficultyLevel + _regulatorStep * Math.Max(-1, Math.Min(1, relativeError));
             DifficultyLevel = Math.Min(1, Math.Max(_minDifficultyLevel, difficultyLevel));
         }
 
-        protected override IFitnessFunction<DefenderGene> CreateFitness(DefenderSnapshot snapshot) => new DefenceMultiObjectiveFitness(snapshot, _balanceWeight, _fireDensityWeight);
+        protected override IFitnessFunction<DefenderGene> CreateFitness(DefenderSnapshot snapshot) => new DefenceSimulationFitness(snapshot, _balanceWeight, _fireDensityWeight);
 
         protected override GeneticAlgorithmConfig CreateConfig() => DefenceNsgaIIConfiguration.CreateConfig();
 
@@ -71,6 +72,6 @@ namespace TowerDefense.Opponents.Defender.Strategies
             DefenceNsgaIIConfiguration.Create(fitness, costConstraint, constraint, candidateGenes, config);
 
         protected override IReadOnlyList<DefenderGene> SelectTowers(GeneticAlgorithmResult<DefenderGene> result) =>
-            new QuantileSolutionSelection<DefenderGene>(DefenceMultiObjectiveFitness.CoverageObjectiveIndex, DifficultyLevel).Select(result.ParetoFront).Genes;
+            new QuantileSolutionSelection<DefenderGene>(DefenceSimulationFitness.DefenceObjectiveIndex, DifficultyLevel).Select(result.ParetoFront).Genes;
     }
 }
