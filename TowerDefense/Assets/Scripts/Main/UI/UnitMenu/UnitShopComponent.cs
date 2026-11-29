@@ -15,9 +15,9 @@ namespace TowerDefense.Main.UI.UnitMenu
     {
         [SerializeField]
         private Unit unit;
+        public UnitType UnitType => unit.UnitType;
 
         private int count = 0;
-
 
         [SerializeField]
         private UnitShopMenu unitShopMenu;
@@ -41,6 +41,8 @@ namespace TowerDefense.Main.UI.UnitMenu
         [SerializeField]
         private GameObject textCharacter;
         [SerializeField]
+        private Button buttonCharacter;
+        [SerializeField]
         private Color colorCharacterText;
         [SerializeField]
         private Color colorHighlightText;
@@ -62,6 +64,15 @@ namespace TowerDefense.Main.UI.UnitMenu
 
         [SerializeField]
         private float timeShowFail;
+
+
+        [Header("Locked Settings")]
+        [SerializeField]
+        private float lockedCardOpacity = 0.45f;
+
+        private CanvasGroup canvasGroup;
+        private ShopLockLabel lockLabel;
+        private bool isLocked;
 
 
         public void Initialize()
@@ -110,6 +121,9 @@ namespace TowerDefense.Main.UI.UnitMenu
 
         public void ChangeImageToCharacter()
         {
+            if (isLocked && !characterUnit.activeSelf)
+                return;
+
             if (characterUnit.activeSelf)
             {
                 characterUnit.SetActive(false);
@@ -121,6 +135,35 @@ namespace TowerDefense.Main.UI.UnitMenu
                 textCharacter.SetActive(true);
             }
 
+        }
+
+        public void ApplyLockState(bool isLocked, int? unlockWaveNumber)
+        {
+            if (canvasGroup == null && !TryGetComponent(out canvasGroup))
+                canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            canvasGroup.alpha = isLocked ? lockedCardOpacity : 1f;
+
+            buttonAdd.interactable = !isLocked;
+            button5Add.interactable = !isLocked;
+            buttonSub.interactable = !isLocked;
+            button5Sub.interactable = !isLocked;
+
+            this.isLocked = isLocked;
+            if (buttonCharacter != null)
+                buttonCharacter.interactable = !isLocked;
+            if (isLocked && characterUnit.activeSelf)
+                ChangeImageToCharacter();
+
+            if (isLocked)
+            {
+                if (lockLabel == null)
+                    lockLabel = ShopLockLabel.Create(characterUnit.transform.parent.parent, textName);
+                lockLabel.Show(unlockWaveNumber);
+            }
+            else if (lockLabel != null)
+            {
+                lockLabel.Hide();
+            }
         }
 
         public void ClearCount()

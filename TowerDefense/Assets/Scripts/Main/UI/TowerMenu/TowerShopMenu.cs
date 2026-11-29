@@ -2,6 +2,7 @@ using System.Collections.Generic;
 
 using UnityEngine;
 
+using TowerDefense.Main.Managers;
 using TowerDefense.Main.Managers.TowerBuilders;
 using TowerDefense.Main.Towers;
 using TowerDefense.Storage;
@@ -14,6 +15,12 @@ namespace TowerDefense.Main.UI.TowerMenu
         [SerializeField]
         private List<TowerShopComponent> towerShopComponents;
 
+        [Header("Unlock Schedule")]
+        [SerializeField]
+        private bool usingUnlockSchedule = true;
+        [SerializeField]
+        private UnlockScheduleController unlockScheduleController;
+
         private TowerBuildManager towerBuildManager;
 
         public static string currencySymbol = "$";
@@ -25,17 +32,46 @@ namespace TowerDefense.Main.UI.TowerMenu
 
             MapSizeParamsStorage mapSizeParams = Resources.Load<MapSizeParamsStorage>($"{nameof(MapSizeParamsStorage)}");
             float unitSizeTile = mapSizeParams.OffsetTile.x + mapSizeParams.SizeTile.x;
-            for (int i = 0; i < towerShopComponents.Count; i++)
+            foreach (var towerShopComponent in towerShopComponents)
             {
-                TowerType towerType = (TowerType)i;
-                towerShopComponents[i].Initialize(towerBuildManager.GetTowerPrefab(towerType).GetComponent<Tower>().Price, unitSizeTile);
-                towerShopComponents[i].ButtonSelect.onClick.AddListener(() => ChooseTower(towerType));
+                TowerType towerType = towerShopComponent.TowerType;
+                towerShopComponent.Initialize(towerBuildManager.GetTowerPrefab(towerType).GetComponent<Tower>().Price, unitSizeTile);
+                towerShopComponent.ButtonSelect.onClick.AddListener(() => ChooseTower(towerType));
+            }
+
+            if (!usingUnlockSchedule)
+                return;
+
+            if (unlockScheduleController == null)
+                unlockScheduleController = FindAnyObjectByType<UnlockScheduleController>();
+            if (unlockScheduleController != null)
+                unlockScheduleController.NewTypesUnlocked += RefreshLocks;
+            RefreshLocks();
+        }
+
+        private void OnDestroy()
+        {
+            if (unlockScheduleController != null)
+                unlockScheduleController.NewTypesUnlocked -= RefreshLocks;
+        }
+
+        private void RefreshLocks()
+        {
+            foreach (var towerShopComponent in towerShopComponents)
+            {
+                TowerType towerType = towerShopComponent.TowerType;
+                bool isLocked = unlockScheduleController != null && !unlockScheduleController.IsUnlocked(towerType);
+                towerShopComponent.ApplyLockState(isLocked, unlockScheduleController != null ? unlockScheduleController.GetWaveNumberForUnlock(towerType) : null);
             }
         }
 
         public void ChooseTower(TowerType towerType)
         {
-            if (towerShopComponents[(int)towerType].IsSelected)
+            TowerShopComponent chosenComponent = towerShopComponents.Find(towerShopComponent => towerShopComponent.TowerType == towerType);
+            if (chosenComponent == null)
+                return;
+
+            if (chosenComponent.IsSelected)
             {
                 towerBuildManager.DisetChosenTower();
                 return;
@@ -44,7 +80,7 @@ namespace TowerDefense.Main.UI.TowerMenu
             towerBuildManager.SetChosenTower(towerBuildManager.GetTowerPrefab(towerType));
 
             AllComponentSetNotSelected();
-            towerShopComponents[(int)towerType].SetComponentSelected(true);
+            chosenComponent.SetComponentSelected(true);
         }
 
         public void AllComponentSetNotSelected()

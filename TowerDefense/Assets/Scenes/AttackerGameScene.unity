@@ -1808,6 +1808,7 @@ MonoBehaviour:
   - {fileID: 159627586}
   spriteCollapsed: {fileID: 21300000, guid: c4538b843b788094da23ac2ee00dae20, type: 3}
   spriteExpanded: {fileID: 21300000, guid: ecbf3355ada6ac34f8ad304710ca3740, type: 3}
+  unlockScheduleController: {fileID: 1900000003}
 --- !u!1 &885789877
 GameObject:
   m_ObjectHideFlags: 0

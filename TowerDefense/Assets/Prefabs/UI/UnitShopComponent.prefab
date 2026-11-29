@@ -1337,6 +1337,7 @@ MonoBehaviour:
   colorText: {r: 0.9529412, g: 0.9019608, b: 0.7529412, a: 1}
   characterUnit: {fileID: 7072584932646027435}
   textCharacter: {fileID: 789319239929110076}
+  buttonCharacter: {fileID: 397853419180663886}
   colorCharacterText: {r: 0.9529412, g: 0.9019608, b: 0.7529412, a: 1}
   colorHighlightText: {r: 0.8862745, g: 0.75686276, b: 0.44705883, a: 1}
   buttonSub: {fileID: 855581287730707141}

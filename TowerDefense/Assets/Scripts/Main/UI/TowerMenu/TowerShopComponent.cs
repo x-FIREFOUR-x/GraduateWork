@@ -15,6 +15,8 @@ namespace TowerDefense.Main.UI.TowerMenu
         [SerializeField]
         private Tower tower;
 
+        public TowerType TowerType => tower.Type;
+
         [Header("Components")]
         [SerializeField]
         private Image background;
@@ -25,7 +27,7 @@ namespace TowerDefense.Main.UI.TowerMenu
         [SerializeField]
         private TMPro.TextMeshProUGUI textPrice;
         [SerializeField]
-        private Button ButtonCharacter;
+        private Button buttonCharacter;
         [SerializeField]
         private GameObject selectedFrame;
 
@@ -47,13 +49,21 @@ namespace TowerDefense.Main.UI.TowerMenu
         [SerializeField]
         private Color colorHighlightText;
 
+        [Header("Locked")]
+        [SerializeField]
+        private float lockedCardOpacity = 0.45f;
+
+        private CanvasGroup canvasGroup;
+        private ShopLockLabel lockLabel;
+        private bool isLocked;
+
         public void Initialize(int price, float sizeUnitTileInRange)
         {
             IsSelected = false;
 
             textName.color = colorText;
             textPrice.color = colorText;
-            ButtonCharacter.GetComponentInChildren<TMPro.TextMeshProUGUI>().color = colorText;
+            buttonCharacter.GetComponentInChildren<TMPro.TextMeshProUGUI>().color = colorText;
 
             textPrice.text = price.ToString();
 
@@ -79,6 +89,9 @@ namespace TowerDefense.Main.UI.TowerMenu
 
         public void ChangeImageToCharacter()
         {
+            if (isLocked && !characterTower.activeSelf)
+                return;
+
             if (characterTower.activeSelf)
             {
                 characterTower.SetActive(false);
@@ -90,6 +103,32 @@ namespace TowerDefense.Main.UI.TowerMenu
                 textCharacter.SetActive(true);
             }
 
+        }
+
+        public void ApplyLockState(bool isLocked, int? unlockWaveNumber)
+        {
+            if (canvasGroup == null && !TryGetComponent(out canvasGroup))
+                canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            canvasGroup.alpha = isLocked ? lockedCardOpacity : 1f;
+
+            ButtonSelect.interactable = !isLocked;
+
+            this.isLocked = isLocked;
+            if (buttonCharacter != null)
+                buttonCharacter.interactable = !isLocked;
+            if (isLocked && characterTower.activeSelf)
+                ChangeImageToCharacter();
+
+            if (isLocked)
+            {
+                if (lockLabel == null)
+                    lockLabel = ShopLockLabel.Create(ButtonSelect.transform.parent, textName);
+                lockLabel.Show(unlockWaveNumber);
+            }
+            else if (lockLabel != null)
+            {
+                lockLabel.Hide();
+            }
         }
 
         public void SetComponentSelected(bool isSelected)

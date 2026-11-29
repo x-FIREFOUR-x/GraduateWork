@@ -31,6 +31,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         public float HealthMultiplier { get; private set; } = 1f;
 
         public int WaveNumber { get; protected set; } = 1;
+        public event Action<int> WaveNumberChanged;
 
         protected List<UnitType> nextWave;
         public IReadOnlyList<UnitType> LastWave => (IReadOnlyList<UnitType>)nextWave ?? Array.Empty<UnitType>();
@@ -91,6 +92,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         protected void OperationAfterFinishWave()
         {
             WaveNumber++;
+            WaveNumberChanged?.Invoke(WaveNumber);
             PlayerStats.IncreaseMoneyAfterWave();
 
             UpdateMoneyByWave();
