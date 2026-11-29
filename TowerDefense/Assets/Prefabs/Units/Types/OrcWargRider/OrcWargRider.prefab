@@ -70,7 +70,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   model: {fileID: 2208903936864233308}
   <UnitType>k__BackingField: 2
-  <StartHealth>k__BackingField: 125
+  <StartHealth>k__BackingField: 120
   <StartSpeed>k__BackingField: 20
   <TimeReturnSpeed>k__BackingField: 2
   <Damage>k__BackingField: 10

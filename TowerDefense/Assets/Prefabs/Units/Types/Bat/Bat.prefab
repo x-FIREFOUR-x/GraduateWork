@@ -74,7 +74,7 @@ MonoBehaviour:
   <StartSpeed>k__BackingField: 10
   <TimeReturnSpeed>k__BackingField: 1
   <Damage>k__BackingField: 10
-  <Price>k__BackingField: 25
+  <Price>k__BackingField: 35
   <MaxRandomPathOffset>k__BackingField: 0.7
   <OffsetStartPosY>k__BackingField: 4
   healthBar: {fileID: 8764153020033866868}
