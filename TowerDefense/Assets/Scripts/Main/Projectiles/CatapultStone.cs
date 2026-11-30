@@ -11,6 +11,9 @@ namespace TowerDefense.Main.Projectiles
         public float ExplosionRadius { get; private set; } = 4f;
         public const float MinFlightTime = 0.1f;
 
+        [SerializeField, Min(0.01f)]
+        private float hitEffectRadius = 5f;
+
         [Header("Flight")]
         [SerializeField]
         private float arcHeightPerDistance = 0.3f;
@@ -75,7 +78,8 @@ namespace TowerDefense.Main.Projectiles
 
         protected override void HitTarget()
         {
-            SpawnHitEffect(aimPoint, Quaternion.identity);
+            GameObject effect = SpawnHitEffect(aimPoint, Quaternion.identity);
+            effect.transform.localScale *= ExplosionRadius / hitEffectRadius;
 
             ExplodeDamage();
 
