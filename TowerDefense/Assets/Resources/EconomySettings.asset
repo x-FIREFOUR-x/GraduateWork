@@ -17,6 +17,9 @@ MonoBehaviour:
   <BaseIncome>k__BackingField: 150
   <IncomeGrowthPerWave>k__BackingField: 0
   <IncomeMultiplierPerHealthUpgrade>k__BackingField: 1.25
+  <ExtraIncomeByWave>k__BackingField:
+  - <WaveNumber>k__BackingField: 8
+    <Money>k__BackingField: 50
   <AttackerBudgetShareOfDefence>k__BackingField: 1
   <AdjustBudgetByWaveResult>k__BackingField: 1
   <BudgetMultiplierIncreaseAfterCleanWave>k__BackingField: 0.1

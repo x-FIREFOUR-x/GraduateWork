@@ -18,6 +18,6 @@ MonoBehaviour:
   - Type: 1
     WaveNumber: 3
   - Type: 2
-    WaveNumber: 5
+    WaveNumber: 8
   - Type: 3
-    WaveNumber: 7
+    WaveNumber: 9

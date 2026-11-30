@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using UnityEngine;
 
 
@@ -14,6 +16,7 @@ namespace TowerDefense.Storage
         [field: SerializeField, Min(0)] public int BaseIncome { get; private set; }
         [field: SerializeField, Min(0)] public int IncomeGrowthPerWave { get; private set; }
         [field: SerializeField, Min(1f)] public float IncomeMultiplierPerHealthUpgrade { get; private set; }
+        [field: SerializeField] public List<WaveExtraIncome> ExtraIncomeByWave { get; private set; }
 
         [field: Header("Attacker Budget")]
         [field: SerializeField, Min(0f)] public float AttackerBudgetShareOfDefence { get; private set; }

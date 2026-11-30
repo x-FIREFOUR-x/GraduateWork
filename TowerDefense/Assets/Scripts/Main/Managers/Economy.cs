@@ -47,7 +47,7 @@ namespace TowerDefense.Main.Managers
                 economySettings = ScriptableObject.CreateInstance<EconomySettings>();
             }
 
-            DefenderMoney = economySettings.StartDefenderMoney;
+            DefenderMoney = economySettings.StartDefenderMoney + ExtraIncome(1);
         }
 
         private void Start()
@@ -106,7 +106,7 @@ namespace TowerDefense.Main.Managers
 
         public void OnWaveFinished(int finishedWaveNumber, int healthUpgradeCount)
         {
-            DefenderMoney += Income(finishedWaveNumber, healthUpgradeCount);
+            DefenderMoney += Income(finishedWaveNumber, healthUpgradeCount) + ExtraIncome(finishedWaveNumber + 1);
             AttackerBudgetMultiplier = economySettings.AdjustBudgetByWaveResult ? NextBudgetMultiplier() : 1f;
             AttackerMoney = Mathf.RoundToInt((DefenderMoney + MoneySpentOnTowers) * economySettings.AttackerBudgetShareOfDefence * AttackerBudgetMultiplier);
 
@@ -132,6 +132,16 @@ namespace TowerDefense.Main.Managers
         {
             float income = economySettings.BaseIncome + economySettings.IncomeGrowthPerWave * (finishedWaveNumber - 1);
             return Mathf.RoundToInt(income * Mathf.Pow(economySettings.IncomeMultiplierPerHealthUpgrade, healthUpgradeCount));
+        }
+
+        private int ExtraIncome(int waveNumber)
+        {
+            if (economySettings.ExtraIncomeByWave == null)
+                return 0;
+
+            return economySettings.ExtraIncomeByWave
+                .Where(extraIncome => extraIncome.WaveNumber == waveNumber)
+                .Sum(extraIncome => extraIncome.Money);
         }
 
         private float NextBudgetMultiplier()
