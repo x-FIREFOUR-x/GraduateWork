@@ -17,7 +17,7 @@ MonoBehaviour:
     WaveNumber: 1
   - Type: 1
     WaveNumber: 3
+  - Type: 3
+    WaveNumber: 6
   - Type: 2
     WaveNumber: 8
-  - Type: 3
-    WaveNumber: 9
