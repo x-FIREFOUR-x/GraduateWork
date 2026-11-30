@@ -17,6 +17,7 @@ namespace TowerDefense.Opponents.Defender.Evaluation
     public sealed class DefenceSimulationFitness : IFitnessFunction<DefenderGene>, INamedFitnessValues
     {
         public const int DefenceObjectiveIndex = 0;
+        public const int BalanceObjectiveIndex = 1;
 
         private const double AverageAttackScoreWeight = 0.1;
 

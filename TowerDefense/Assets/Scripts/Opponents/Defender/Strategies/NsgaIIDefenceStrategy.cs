@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using GeneticAlgorithms;
 using GeneticAlgorithms.Constraints;
 using GeneticAlgorithms.Constraints.Implementations;
 using GeneticAlgorithms.Fitness;
+using GeneticAlgorithms.Individuals;
 using GeneticAlgorithms.Selection.Solution;
 
 using TowerDefense.Opponents.Defender.Configurations;
@@ -16,6 +18,8 @@ namespace TowerDefense.Opponents.Defender.Strategies
 {
     public sealed class NsgaIIDefenceStrategy : GeneticDefenceStrategy
     {
+        private const double DefenceDifferenceTolerance = 0.5;
+
         private readonly double _balanceWeight;
         private readonly double _fireDensityWeight;
         private readonly double _minDifficultyLevel;
@@ -71,7 +75,16 @@ namespace TowerDefense.Opponents.Defender.Strategies
         protected override GeneticAlgorithm<DefenderGene> CreateAlgorithm(IFitnessFunction<DefenderGene> fitness, CostLimitConstraint<DefenderGene> costConstraint, IConstraint<DefenderGene> constraint, IReadOnlyList<DefenderGene> candidateGenes, GeneticAlgorithmConfig config) =>
             DefenceNsgaIIConfiguration.Create(fitness, costConstraint, constraint, candidateGenes, config);
 
-        protected override IReadOnlyList<DefenderGene> SelectTowers(GeneticAlgorithmResult<DefenderGene> result) =>
-            new QuantileSolutionSelection<DefenderGene>(DefenceSimulationFitness.DefenceObjectiveIndex, DifficultyLevel).Select(result.ParetoFront).Genes;
+        protected override IReadOnlyList<DefenderGene> SelectTowers(GeneticAlgorithmResult<DefenderGene> result)
+        {
+            Individual<DefenderGene> quantileSolution = new QuantileSolutionSelection<DefenderGene>(DefenceSimulationFitness.DefenceObjectiveIndex, DifficultyLevel).Select(result.ParetoFront);
+            double quantileSolutionDefence = quantileSolution.FitnessValues[DefenceSimulationFitness.DefenceObjectiveIndex];
+
+            return result.ParetoFront
+                .Where(individual => Math.Abs(individual.FitnessValues[DefenceSimulationFitness.DefenceObjectiveIndex] - quantileSolutionDefence) <= DefenceDifferenceTolerance)
+                .OrderByDescending(individual => individual.FitnessValues[DefenceSimulationFitness.BalanceObjectiveIndex])
+                .First()
+                .Genes;
+        }
     }
 }
