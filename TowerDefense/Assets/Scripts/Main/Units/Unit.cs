@@ -6,7 +6,7 @@ using TowerDefense.Main.Units.Squad;
 using TowerDefense.Main.Map.Path;
 using TowerDefense.Main.Map.Buildings;
 using TowerDefense.Storage;
-using TowerDefense.Opponents.Attacker.State;
+using TowerDefense.Main.Managers;
 
 
 namespace TowerDefense.Main.Units
@@ -57,10 +57,10 @@ namespace TowerDefense.Main.Units
         public PathGraphNode PreviousNode { get; private set; }
         public PathGraphNode TargetNode { get; private set; }
         private IForkPathChoiceStrategy forkPathChoiceStrategy;
-        private float movedDistance = 0;
 
         protected bool IsSuccessor { get; private set; }
         private bool hasSuccessor;
+        private bool reachedCastle;
 
         public bool CanBeTargeted { get; protected set; } = true;
         private Vector3 bodyCenter;
@@ -141,13 +141,12 @@ namespace TowerDefense.Main.Units
             Vector3 direction = targetPosition - position;
             transform.Translate(direction.normalized * speed * Time.deltaTime, Space.World);
 
-            movedDistance += (direction.normalized * speed * Time.deltaTime).magnitude;
-
             if (Mathf.Abs(Vector3.Distance(position, targetPosition)) <= NodeReachDistance)
             {
                 if (!TryGetNextPathNode())
                 {
                     DamageEndBuilding();
+                    reachedCastle = true;
                     Die();
                 }
 
@@ -227,7 +226,6 @@ namespace TowerDefense.Main.Units
             TargetNode = previous.TargetNode;
             pathOffset = previous.pathOffset;
             TravelHeight = previous.TravelHeight - previous.OffsetStartPosY + OffsetStartPosY;
-            movedDistance = previous.movedDistance;
             model.rotation = previous.model.rotation;
             ApplyHealthMultiplier(previous.healthMultiplier);
 
@@ -240,8 +238,8 @@ namespace TowerDefense.Main.Units
             isDead = true;
             Destroy(gameObject);
 
-            if (AttackerBudget.Instance != null && !hasSuccessor)
-                AttackerBudget.Instance.AddDistanceMovedUnit(movedDistance);
+            if (Economy.Instance != null && !hasSuccessor)
+                Economy.Instance.ReportUnitFinished(reachedCastle ? Damage : 0);
         }
 
         private void DamageEndBuilding()

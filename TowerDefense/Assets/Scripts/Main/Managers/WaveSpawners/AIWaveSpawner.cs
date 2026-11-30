@@ -54,7 +54,6 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         private float regulatorStep = 0.1f;
 
         private IAttackDecisionStrategy decisionStrategy;
-        private AttackerBudget attackerBudget;
         private TilesMap tilesMap;
         private AttackerSnapshot decisionSnapshot;
         private Task<List<UnitType>> decisionTask;
@@ -66,7 +65,6 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         {
             base.Initialize(spawn);
 
-            attackerBudget = new AttackerBudget();
             tilesMap = FindAnyObjectByType<TilesMap>();
             decisionStrategy = CreateStrategy();
         }
@@ -124,7 +122,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
 
         private void GenerateWave()
         {
-            AttackerSnapshot snapshot = new AttackerSnapshot(unlockScheduleController.UnlockedUnits, unlockScheduleController.UnitPrices, CollectBuiltTowers(), Mathf.Max(0, attackerBudget.MoneyForWave()), CreateSimulationRequest());
+            AttackerSnapshot snapshot = new AttackerSnapshot(unlockScheduleController.UnlockedUnits, unlockScheduleController.UnitPrices, CollectBuiltTowers(), Mathf.Max(0, Economy.Instance.AttackerMoney), CreateSimulationRequest());
             decisionSnapshot = snapshot;
             decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot));
         }

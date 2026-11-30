@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9218d7fd0f1146439a9624726599310b, type: 3}
+  m_Name: EconomySettings
+  m_EditorClassIdentifier: 
+  <StartDefenderMoney>k__BackingField: 100
+  <FirstWaveUnitCount>k__BackingField: 3
+  <BaseIncome>k__BackingField: 150
+  <IncomeGrowthPerWave>k__BackingField: 0
+  <IncomeMultiplierPerHealthUpgrade>k__BackingField: 1.25
+  <AttackerBudgetShareOfDefence>k__BackingField: 1
+  <AdjustBudgetByWaveResult>k__BackingField: 1
+  <BudgetMultiplierIncreaseAfterCleanWave>k__BackingField: 0.1
+  <BudgetMultiplierDecreasePerCastleHealthLost>k__BackingField: 1
+  <MinBudgetMultiplier>k__BackingField: 0.8
+  <MaxBudgetMultiplier>k__BackingField: 1.3
+  <TowerSellPriceShare>k__BackingField: 0.5

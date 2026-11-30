@@ -29,6 +29,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         [SerializeField]
         private float healthUpgradeMultiplier = 1.25f;
         public float HealthMultiplier { get; private set; } = 1f;
+        public int HealthUpgradeCount { get; private set; }
 
         public int WaveNumber { get; protected set; } = 1;
         public event Action<int> WaveNumberChanged;
@@ -92,26 +93,21 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         protected void OperationAfterFinishWave()
         {
             WaveNumber++;
-            WaveNumberChanged?.Invoke(WaveNumber);
-            PlayerStats.IncreaseMoneyAfterWave();
-
-            UpdateMoneyByWave();
             UpdateGameStats();
-        }
 
-        protected void UpdateMoneyByWave()
-        {
-            int numberNextWave = WaveNumber + 1;
-            if (numberNextWave % 3 == 0)
-            {
-                PlayerStats.IncreaseMoneyByWave(1.5f);
-            }
+            if (Economy.Instance != null)
+                Economy.Instance.OnWaveFinished(WaveNumber - 1, HealthUpgradeCount);
+
+            WaveNumberChanged?.Invoke(WaveNumber);
         }
 
         protected void UpdateGameStats()
         {
             if (WaveNumber % 5 == 0)
+            {
                 HealthMultiplier *= healthUpgradeMultiplier;
+                HealthUpgradeCount++;
+            }
         }
     }
 

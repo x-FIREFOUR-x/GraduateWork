@@ -98,14 +98,11 @@ namespace TowerDefense.Main.UI.UnitMenu
 
         public bool AddUnit(UnitType unit, int price, int countAddUnits = 1)
         {
-            if (PlayerStats.GetPlayerMoney() < price * countAddUnits)
+            if (!Economy.Instance.TryBuyUnits(price, countAddUnits))
                 return false;
 
             for (int i = 0; i < countAddUnits; i++)
-            {
                 units.Add(unit);
-                PlayerStats.AddPlayerMoney(-price);
-            }
 
             return true;
         }
@@ -116,10 +113,8 @@ namespace TowerDefense.Main.UI.UnitMenu
                 return false;
 
             for (int i = 0; i < countSubUnits; i++)
-            {
                 units.RemoveAt(units.LastIndexOf(unit));
-                PlayerStats.AddPlayerMoney(price);
-            }
+            Economy.Instance.CancelUnitsPurchase(price, countSubUnits);
 
             return true;
         }

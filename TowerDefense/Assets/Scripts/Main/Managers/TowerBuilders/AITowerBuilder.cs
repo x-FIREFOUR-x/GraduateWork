@@ -151,7 +151,7 @@ namespace TowerDefense.Main.Managers.TowerBuilders
                 unlockScheduleController.UnlockedUnits,
                 TargetShares,
                 coverageMap,
-                Mathf.Max(0, PlayerStats.MoneyDefender),
+                Mathf.Max(0, Economy.Instance.DefenderMoney),
                 CreateSimulationRequest(builtTowers),
                 ExpectedWave());
 
@@ -178,7 +178,7 @@ namespace TowerDefense.Main.Managers.TowerBuilders
             if (missingUnitTypes.Count == 0)
                 return wave;
 
-            int waveCost = Mathf.Max(wave.Sum(unit => unlockScheduleController.UnitPrices.TryGetValue(unit, out int price) ? price : 0), PlayerStats.MoneyAttacker);
+            int waveCost = Mathf.Max(wave.Sum(unit => unlockScheduleController.UnitPrices.TryGetValue(unit, out int price) ? price : 0), Economy.Instance.AttackerMoney);
             int costPerMissingUnit = waveCost / (missingUnitTypes.Count + (wave.Count > 0 ? 1 : 0));
             foreach (UnitType unit in missingUnitTypes)
                 wave.AddRange(Enumerable.Repeat(unit, Mathf.Max(1, costPerMissingUnit / unlockScheduleController.UnitPrices[unit])));
@@ -214,13 +214,14 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         private void BuildTower(TowerType towerType, TowerTile tile)
         {
             Tower tower = towersStorage.Towers[(int)towerType].GetComponent<Tower>();
+            if (!Economy.Instance.TryBuyTower(tower.Price))
+                return;
+
             GameObject towerObj = Instantiate(tower.gameObject, tile.GetTowerBuildPosition(), tile.transform.rotation);
             tile.Tower = towerObj;
 
             GameObject effect = Instantiate(effectBuildingPrefab, tile.GetTowerBuildPosition(), tile.transform.rotation);
             Destroy(effect, timeEffectBuilding);
-
-            PlayerStats.AddDefenderMoney(-tower.Price);
         }
 
         private List<Vector2Int> CollectFreeCells()

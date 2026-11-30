@@ -71,7 +71,9 @@ namespace TowerDefense.Main.Managers.TowerBuilders
                 SetChosenTowerTile(towerTile);
                 chosenTower = null;
 
-                towerSeller.ActiveSellMenu(chosenTowerTile.GetTowerBuildPosition(), PriceSell());
+                towerSeller.ActiveSellMenu(
+                    chosenTowerTile.GetTowerBuildPosition(),
+                    Economy.Instance.GetTowerSellPrice(chosenTowerTile.Tower.GetComponent<Tower>().Price));
             }
         }
 
@@ -99,24 +101,25 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
         public bool CanBuild()
         {
-            return chosenTower != null && PlayerStats.GetPlayerMoney() >= chosenTower.Price;
+            return chosenTower != null && Economy.Instance.CanBuyTower(chosenTower.Price);
         }
 
 
         public void BuildTower(TowerTile tile)
         {
+            if (!Economy.Instance.TryBuyTower(chosenTower.Price))
+                return;
+
             GameObject tower = Instantiate(chosenTower.gameObject, tile.GetTowerBuildPosition(), tile.transform.rotation);
             tile.Tower = tower;
 
             GameObject effect = Instantiate(effectBuildingPrefab, tile.GetTowerBuildPosition(), tile.transform.rotation);
             Destroy(effect, timeEffectBuilding);
-
-            PlayerStats.AddPlayerMoney(-chosenTower.GetComponent<Tower>().Price);
         }
 
         public void DestroyTower()
         {
-            PlayerStats.AddPlayerMoney(PriceSell());
+            Economy.Instance.SellTower(chosenTowerTile.Tower.GetComponent<Tower>().Price);
             Destroy(chosenTowerTile.Tower);
             SetChosenTowerTile(null);
             towerShop.AllComponentSetNotSelected();
@@ -125,11 +128,6 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         public float GetShootRangeChosenTower()
         {
             return chosenTower != null ? chosenTower.ShootRange : 0;
-        }
-
-        private int PriceSell()
-        {
-            return chosenTowerTile.Tower.GetComponent<Tower>().Price / 2;
         }
     }
 
