@@ -25,6 +25,7 @@ namespace Simulation.Combat.Engine
 
             unit.HasSuccessor = true;
             units.Add(successor);
+            result.TotalUnitHealthInWave += spec.Health;
         }
     }
 }

@@ -12445,7 +12445,6 @@ MonoBehaviour:
   <UnitType>k__BackingField: 4
   <StartHealth>k__BackingField: 500
   <StartSpeed>k__BackingField: 12
-  <TimeReturnSpeed>k__BackingField: 1
   <Damage>k__BackingField: 20
   <Price>k__BackingField: 250
   <MaxRandomPathOffset>k__BackingField: 0.7

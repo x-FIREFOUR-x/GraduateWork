@@ -30,6 +30,8 @@ namespace TowerDefense.Main.Managers
 
         private int unitsFinishedInWave;
         private int castleDamageInWave;
+        private int lastFinishedWaveNumber;
+        private int lastHealthUpgradeCount;
 
 
         private void Awake()
@@ -114,6 +116,23 @@ namespace TowerDefense.Main.Managers
 
             unitsFinishedInWave = 0;
             castleDamageInWave = 0;
+            lastFinishedWaveNumber = finishedWaveNumber;
+            lastHealthUpgradeCount = healthUpgradeCount;
+        }
+
+        public int AttackerBudgetAfterWaves(int forecastWaveCount)
+        {
+            if (forecastWaveCount <= 0)
+                return AttackerMoney;
+
+            int futureDefenceCapital = DefenderMoney + MoneySpentOnTowers;
+            int lastForecastWaveNumber = lastFinishedWaveNumber + forecastWaveCount;
+            for (int futureWaveNumber = lastFinishedWaveNumber + 1; futureWaveNumber <= lastForecastWaveNumber; futureWaveNumber++) 
+            {
+                futureDefenceCapital += Income(futureWaveNumber, lastHealthUpgradeCount) + ExtraIncome(futureWaveNumber + 1);
+            }
+
+            return Mathf.RoundToInt(futureDefenceCapital * economySettings.AttackerBudgetShareOfDefence * AttackerBudgetMultiplier);
         }
 
         private int FirstWaveBudget()

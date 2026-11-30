@@ -35,9 +35,7 @@ namespace TowerDefense.Main.Units
         private float speed;
         protected float SpeedFactor { get { return speed / StartSpeed; } }
 
-        [field: SerializeField]
-        public float TimeReturnSpeed { get; private set; } = 1f;
-        private float currentTimeReturnSpeed = 0;
+        private float slowTimeLeft = 0;
 
         [field: SerializeField]
         public int Damage { get; private set; } = 10;
@@ -256,9 +254,9 @@ namespace TowerDefense.Main.Units
 
         private void UpdateSpeed()
         {
-            currentTimeReturnSpeed -= Time.deltaTime;
+            slowTimeLeft -= Time.deltaTime;
 
-            if (currentTimeReturnSpeed <= 0f)
+            if (slowTimeLeft <= 0f)
             {
                 speed = StartSpeed;
             }
@@ -295,11 +293,11 @@ namespace TowerDefense.Main.Units
             }
         }
 
-        public void Slow(float percentSlowing)
+        public void Slow(float percentSlowing, float duration)
         {
             speed = StartSpeed * (1 - percentSlowing);
 
-            currentTimeReturnSpeed = TimeReturnSpeed;
+            slowTimeLeft = duration;
         }
 
         public void ApplyHealthMultiplier(float multiplier)

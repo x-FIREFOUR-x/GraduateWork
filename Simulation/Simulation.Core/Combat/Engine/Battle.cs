@@ -75,12 +75,13 @@ namespace Simulation.Combat.Engine
             return result;
         }
 
-        internal void Damage(SimUnit unit, float amount)
+        internal void Damage(SimUnit unit, float damage)
         {
             if (!unit.IsActive)
                 return;
 
-            unit.Health -= amount;
+            result.TotalDamageToUnitsInWave += Math.Min(damage, unit.Health);
+            unit.Health -= damage;
             if (unit.Health > 0f)
                 return;
 
@@ -120,6 +121,7 @@ namespace Simulation.Combat.Engine
                 Previous = start
             };
             unit.Position = new Vec3(spawn.X + unit.PathOffset.X, unit.TravelHeight, spawn.Z + unit.PathOffset.Z);
+            result.TotalUnitHealthInWave += spec.Health;
 
             OnSpawned(unit);
             unit.Target = ChooseNext(unit, start);

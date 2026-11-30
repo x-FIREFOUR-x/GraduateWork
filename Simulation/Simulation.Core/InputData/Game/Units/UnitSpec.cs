@@ -13,7 +13,6 @@ namespace Simulation.InputData.Game.Units
         public int CastleDamage;
         public float MaxPathOffset;
         public float TravelHeightOffset;
-        public float SpeedRecoveryTime;
         public ForkStrategyKind ForkStrategy;
         public List<string> SquadMemberTypes = new List<string>();
         public int MaxSquadMembers;
