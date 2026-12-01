@@ -12443,10 +12443,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Main.Units.Bat
   model: {fileID: 2235778781880675123}
   <UnitType>k__BackingField: 4
-  <StartHealth>k__BackingField: 500
+  <StartHealth>k__BackingField: 400
   <StartSpeed>k__BackingField: 12
   <Damage>k__BackingField: 20
-  <Price>k__BackingField: 250
+  <Price>k__BackingField: 400
   <MaxRandomPathOffset>k__BackingField: 0.7
   <OffsetStartPosY>k__BackingField: 5.5
   deathEffect: {fileID: 7802616703178295926, guid: 366749ae4241b5f4188003a22d77cd96, type: 3}

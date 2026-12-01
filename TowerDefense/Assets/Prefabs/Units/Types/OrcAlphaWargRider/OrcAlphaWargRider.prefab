@@ -3837,7 +3837,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   model: {fileID: 6152458754494589185}
   <UnitType>k__BackingField: 7
-  <StartHealth>k__BackingField: 300
+  <StartHealth>k__BackingField: 375
   <StartSpeed>k__BackingField: 20
   <Damage>k__BackingField: 10
   <Price>k__BackingField: 100

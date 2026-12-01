@@ -3762,7 +3762,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerDefense.Main.Units.Goblin
   model: {fileID: 7899019798471276956}
   <UnitType>k__BackingField: 6
-  <StartHealth>k__BackingField: 250
+  <StartHealth>k__BackingField: 400
   <StartSpeed>k__BackingField: 10
   <Damage>k__BackingField: 10
   <Price>k__BackingField: 60
