@@ -22,9 +22,9 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         public float UnitSpawnInterval { get; private set; } = 0.5f;
 
         [SerializeField]
-        protected float timeBetweenWaves = 5f;
-        public float timeToNextSpawn { get; protected set; } = 5f;
-        public float TimeBetweenWaves { get { return timeBetweenWaves; } }
+        private PauseBetweenWavesSettings pauseBetweenWavesSettings;
+        public float TimeToNextSpawn { get; protected set; }
+        public float TimeBetweenWaves { get; private set; }
 
         [SerializeField]
         private float healthUpgradeMultiplier = 1.25f;
@@ -51,6 +51,29 @@ namespace TowerDefense.Main.Managers.WaveSpawners
             countAllUnitsCurrentWave = 0;
             countSpawnedUnitsInThisWave = 0;
             AllCurrentWaveUnitsSpawned = false;
+
+            if (pauseBetweenWavesSettings == null)
+                pauseBetweenWavesSettings = Resources.Load<PauseBetweenWavesSettings>(nameof(PauseBetweenWavesSettings));
+            if (pauseBetweenWavesSettings == null)
+            {
+                Debug.LogError($"{nameof(PauseBetweenWavesSettings)} is not found in Resources, pauses between waves are zero.");
+                pauseBetweenWavesSettings = ScriptableObject.CreateInstance<PauseBetweenWavesSettings>();
+            }
+
+            StartPause();
+        }
+
+        private void StartPause()
+        {
+            TimeBetweenWaves = CalculatePauseSeconds();
+            TimeToNextSpawn = TimeBetweenWaves;
+        }
+
+        private float CalculatePauseSeconds()
+        {
+            int attackerMoney = Economy.Instance != null ? Economy.Instance.AttackerMoney : 0;
+            float pauseSeconds = pauseBetweenWavesSettings.MinPauseSeconds + pauseBetweenWavesSettings.PauseSecondsPer100AttackerMoney * attackerMoney / 100f;
+            return Mathf.Clamp(pauseSeconds, pauseBetweenWavesSettings.MinPauseSeconds, pauseBetweenWavesSettings.MaxPauseSeconds);
         }
 
 
@@ -98,6 +121,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
             if (Economy.Instance != null)
                 Economy.Instance.OnWaveFinished(WaveNumber - 1, HealthUpgradeCount);
 
+            StartPause();
             WaveNumberChanged?.Invoke(WaveNumber);
         }
 

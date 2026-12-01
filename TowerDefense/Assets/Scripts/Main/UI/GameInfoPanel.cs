@@ -92,13 +92,13 @@ namespace TowerDefense.Main.UI
             timerLabelText.text = isBattle ? battleText : countdownText;
             timerLabelText.color = isBattle ? battleTextColor : textColor;
 
-            int seconds = Mathf.CeilToInt(waveSpawner.timeToNextSpawn);
+            int seconds = Mathf.CeilToInt(waveSpawner.TimeToNextSpawn);
             timerValueText.text = $"{seconds / 60}:{seconds % 60:00}";
 
             float timeBetweenWaves = waveSpawner.TimeBetweenWaves;
             countdownFill.fillAmount = isBattle || timeBetweenWaves <= 0f
                 ? 1f
-                : Mathf.Clamp01(1f - waveSpawner.timeToNextSpawn / timeBetweenWaves);
+                : Mathf.Clamp01(1f - waveSpawner.TimeToNextSpawn / timeBetweenWaves);
             countdownFill.color = isBattle ? battleCountdownColor : countdownColor;
         }
 

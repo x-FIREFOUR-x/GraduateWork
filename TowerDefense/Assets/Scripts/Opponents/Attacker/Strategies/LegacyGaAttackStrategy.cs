@@ -18,7 +18,7 @@ namespace TowerDefense.Opponents.Attacker.Strategies
         public override string StrategyName => "GeneticAlgorithm-legacy";
 
 
-        public LegacyGaAttackStrategy(TimeSpan timeLimit, int? seed) : base(timeLimit, seed)
+        public LegacyGaAttackStrategy(int? seed) : base(seed)
         {
         }
 

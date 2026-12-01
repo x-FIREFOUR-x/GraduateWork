@@ -21,7 +21,7 @@ namespace TowerDefense.Opponents.Defender.Strategies
         public override string StrategyName => "GeneticAlgorithm-legacy";
 
 
-        public LegacyGaDefenceStrategy(TimeSpan timeLimit, int? seed, double balanceWeight, double fireDensityWeight) : base(timeLimit, seed)
+        public LegacyGaDefenceStrategy(int? seed, double balanceWeight, double fireDensityWeight) : base(seed)
         {
             _balanceWeight = balanceWeight;
             _fireDensityWeight = fireDensityWeight;

@@ -33,13 +33,13 @@ namespace TowerDefense.Main.Managers.WaveSpawners
                 }
             }
 
-            if (timeToNextSpawn <= 0f)
+            if (TimeToNextSpawn <= 0f)
             {
                 StartCoroutine(SpawnWave());
-                timeToNextSpawn = timeBetweenWaves;
+                TimeToNextSpawn = TimeBetweenWaves;
             }
-            timeToNextSpawn -= Time.deltaTime;
-            timeToNextSpawn = Mathf.Clamp(timeToNextSpawn, 0f, Mathf.Infinity);
+            TimeToNextSpawn -= Time.deltaTime;
+            TimeToNextSpawn = Mathf.Clamp(TimeToNextSpawn, 0f, Mathf.Infinity);
         }
 
         private IEnumerator SpawnWave()

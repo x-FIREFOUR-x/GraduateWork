@@ -3627,7 +3627,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   unlockScheduleController: {fileID: 1900000003}
   <UnitSpawnInterval>k__BackingField: 0.5
-  timeBetweenWaves: 10
   healthUpgradeMultiplier: 1.25
   unitShopMenu: {fileID: 869074699}
 --- !u!1 &1672618633

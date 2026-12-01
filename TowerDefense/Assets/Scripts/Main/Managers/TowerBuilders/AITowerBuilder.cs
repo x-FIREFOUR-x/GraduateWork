@@ -122,19 +122,18 @@ namespace TowerDefense.Main.Managers.TowerBuilders
 
         private IDefenceDecisionStrategy CreateStrategy()
         {
-            TimeSpan timeLimit = TimeSpan.FromSeconds(waveSpawner.TimeBetweenWaves * decisionTimeShare);
             int? strategySeed = useSeed ? seed : (int?)null;
 
             switch (decisionAlgorithm)
             {
                 case DefenderDecisionAlgorithm.NsgaII:
-                    return new NsgaIIDefenceStrategy(timeLimit, strategySeed, balanceWeight, fireDensityWeight, difficultyLevel, minDifficultyLevel, adaptiveDifficulty, targetCastleDamage, regulatorStep);
+                    return new NsgaIIDefenceStrategy(strategySeed, balanceWeight, fireDensityWeight, difficultyLevel, minDifficultyLevel, adaptiveDifficulty, targetCastleDamage, regulatorStep);
                 case DefenderDecisionAlgorithm.LegacyGa:
-                    return new LegacyGaDefenceStrategy(timeLimit, strategySeed, balanceWeight, fireDensityWeight);
+                    return new LegacyGaDefenceStrategy(strategySeed, balanceWeight, fireDensityWeight);
                 case DefenderDecisionAlgorithm.Greedy:
                     return new GreedyDefence(balanceWeight, fireDensityWeight);
                 default:
-                    return new OriginalGaDefenceStrategy(timeLimit, strategySeed, balanceWeight, fireDensityWeight);
+                    return new OriginalGaDefenceStrategy(strategySeed, balanceWeight, fireDensityWeight);
             }
         }
 
@@ -162,7 +161,8 @@ namespace TowerDefense.Main.Managers.TowerBuilders
             }
 
             decisionSnapshot = snapshot;
-            decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot));
+            TimeSpan timeLimit = TimeSpan.FromSeconds(waveSpawner.TimeBetweenWaves * decisionTimeShare);
+            decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot, timeLimit));
         }
 
         private SimulationRequest CreateSimulationRequest(IEnumerable<DefenderGene> builtTowers)

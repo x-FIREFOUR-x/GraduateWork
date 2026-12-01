@@ -28,7 +28,7 @@ namespace TowerDefense.Opponents.Attacker.Strategies
         protected override double? ReportedDifficultyLevel => DifficultyLevel;
 
 
-        public NsgaIIAttackStrategy(TimeSpan timeLimit, int? seed, double difficultyLevel, double minDifficultyLevel, bool adaptiveDifficulty, double targetCastleDamage, double regulatorStep) : base(timeLimit, seed)
+        public NsgaIIAttackStrategy(int? seed, double difficultyLevel, double minDifficultyLevel, bool adaptiveDifficulty, double targetCastleDamage, double regulatorStep) : base(seed)
         {
             if (!(difficultyLevel >= 0 && difficultyLevel <= 1))
                 throw new ArgumentOutOfRangeException(nameof(difficultyLevel), difficultyLevel, "Difficulty level must be in [0; 1].");

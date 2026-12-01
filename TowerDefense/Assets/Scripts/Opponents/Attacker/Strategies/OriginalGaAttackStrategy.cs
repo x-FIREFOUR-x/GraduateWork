@@ -18,7 +18,7 @@ namespace TowerDefense.Opponents.Attacker.Strategies
         public override string StrategyName => "GeneticAlgorithm-original";
 
 
-        public OriginalGaAttackStrategy(TimeSpan timeLimit, int? seed) : base(timeLimit, seed)
+        public OriginalGaAttackStrategy(int? seed) : base(seed)
         {
         }
 

@@ -34,7 +34,7 @@ namespace TowerDefense.Opponents.Defender.Strategies
         protected override double? ReportedDifficultyLevel => DifficultyLevel;
 
 
-        public NsgaIIDefenceStrategy(TimeSpan timeLimit, int? seed, double balanceWeight, double fireDensityWeight, double difficultyLevel, double minDifficultyLevel, bool adaptiveDifficulty, double targetCastleDamage, double regulatorStep) : base(timeLimit, seed)
+        public NsgaIIDefenceStrategy(int? seed, double balanceWeight, double fireDensityWeight, double difficultyLevel, double minDifficultyLevel, bool adaptiveDifficulty, double targetCastleDamage, double regulatorStep) : base(seed)
         {
             if (!(balanceWeight >= 0 && balanceWeight <= 1))
                 throw new ArgumentOutOfRangeException(nameof(balanceWeight), balanceWeight, "Balance weight must be in [0; 1].");

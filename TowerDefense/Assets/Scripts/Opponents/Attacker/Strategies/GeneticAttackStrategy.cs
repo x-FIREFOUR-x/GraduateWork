@@ -15,7 +15,6 @@ namespace TowerDefense.Opponents.Attacker.Strategies
 {
     public abstract class GeneticAttackStrategy : IAttackDecisionStrategy
     {
-        private readonly TimeSpan _timeLimit;
         private readonly int? _seed;
         private List<UnitType> _previousWave = new List<UnitType>();
 
@@ -26,18 +25,17 @@ namespace TowerDefense.Opponents.Attacker.Strategies
         protected virtual double? ReportedDifficultyLevel => null;
 
 
-        protected GeneticAttackStrategy(TimeSpan timeLimit, int? seed)
+        protected GeneticAttackStrategy(int? seed)
         {
-            if (timeLimit <= TimeSpan.Zero)
-                throw new ArgumentOutOfRangeException(nameof(timeLimit), timeLimit, "Time limit must be positive.");
-            _timeLimit = timeLimit;
             _seed = seed;
         }
 
-        public List<UnitType> Decide(AttackerSnapshot snapshot)
+        public List<UnitType> Decide(AttackerSnapshot snapshot, TimeSpan timeLimit)
         {
             if (snapshot == null)
                 throw new ArgumentNullException(nameof(snapshot));
+            if (timeLimit <= TimeSpan.Zero)
+                throw new ArgumentOutOfRangeException(nameof(timeLimit), timeLimit, "Time limit must be positive.");
 
             Stopwatch stopwatch = Stopwatch.StartNew();
             IFitnessFunction<UnitType> fitness = CreateFitness(snapshot);
@@ -48,7 +46,7 @@ namespace TowerDefense.Opponents.Attacker.Strategies
             {
                 var constraint = new CostLimitConstraint<UnitType>(unit => snapshot.UnitPrices[unit], snapshot.WaveBudget);
                 GeneticAlgorithmConfig config = CreateConfig();
-                config.TimeLimit = _timeLimit;
+                config.TimeLimit = timeLimit;
                 config.Seed = _seed;
 
                 GeneticAlgorithm<UnitType> algorithm = CreateAlgorithm(fitness, constraint, snapshot.AvailableUnits, config);

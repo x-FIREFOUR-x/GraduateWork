@@ -20,7 +20,6 @@ namespace TowerDefense.Opponents.Defender.Strategies
     {
         private const double MaxTowersPerCell = 1;
 
-        private readonly TimeSpan _timeLimit;
         private readonly int? _seed;
 
         public DefenceDecisionReport LastReport { get; private set; }
@@ -30,18 +29,17 @@ namespace TowerDefense.Opponents.Defender.Strategies
         protected virtual double? ReportedDifficultyLevel => null;
 
 
-        protected GeneticDefenceStrategy(TimeSpan timeLimit, int? seed)
+        protected GeneticDefenceStrategy(int? seed)
         {
-            if (timeLimit <= TimeSpan.Zero)
-                throw new ArgumentOutOfRangeException(nameof(timeLimit), timeLimit, "Time limit must be positive.");
-            _timeLimit = timeLimit;
             _seed = seed;
         }
 
-        public List<DefenderGene> Decide(DefenderSnapshot snapshot)
+        public List<DefenderGene> Decide(DefenderSnapshot snapshot, TimeSpan timeLimit)
         {
             if (snapshot == null)
                 throw new ArgumentNullException(nameof(snapshot));
+            if (timeLimit <= TimeSpan.Zero)
+                throw new ArgumentOutOfRangeException(nameof(timeLimit), timeLimit, "Time limit must be positive.");
 
             Stopwatch stopwatch = Stopwatch.StartNew();
             IFitnessFunction<DefenderGene> fitness = CreateFitness(snapshot);
@@ -58,7 +56,7 @@ namespace TowerDefense.Opponents.Defender.Strategies
                     costConstraint,
                     new GroupWeightBoundsConstraint<DefenderGene, Vector2Int>(gene => gene.Cell, getGroupMaxWeight: cell => MaxTowersPerCell));
                 GeneticAlgorithmConfig config = CreateConfig();
-                config.TimeLimit = _timeLimit;
+                config.TimeLimit = timeLimit;
                 config.Seed = _seed;
 
                 GeneticAlgorithm<DefenderGene> algorithm = CreateAlgorithm(fitness, costConstraint, constraint, affordableGenes, config);

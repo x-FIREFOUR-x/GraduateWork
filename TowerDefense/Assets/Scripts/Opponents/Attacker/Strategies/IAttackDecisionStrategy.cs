@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 using TowerDefense.Main.Units;
@@ -10,7 +11,7 @@ namespace TowerDefense.Opponents.Attacker.Strategies
     {
         AttackDecisionReport LastReport { get; }
 
-        List<UnitType> Decide(AttackerSnapshot snapshot);
+        List<UnitType> Decide(AttackerSnapshot snapshot, TimeSpan timeLimit);
 
         void OnWaveFinished(int castleDamage);
     }

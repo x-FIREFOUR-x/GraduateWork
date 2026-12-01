@@ -28,7 +28,7 @@ namespace TowerDefense.Opponents.Defender.Strategies
             _fireDensityWeight = fireDensityWeight;
         }
 
-        public List<DefenderGene> Decide(DefenderSnapshot snapshot)
+        public List<DefenderGene> Decide(DefenderSnapshot snapshot, TimeSpan timeLimit)
         {
             Stopwatch stopwatch = Stopwatch.StartNew();
             List<DefenderGene> towers = Build(snapshot, _balanceWeight, _fireDensityWeight);

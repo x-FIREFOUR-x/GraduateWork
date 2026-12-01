@@ -85,7 +85,7 @@ namespace TowerDefense.Main.Managers.WaveSpawners
                 AllCurrentWaveUnitsSpawned = false;
             }
 
-            timeToNextSpawn = Mathf.Max(0f, timeToNextSpawn - Time.deltaTime);
+            TimeToNextSpawn = Mathf.Max(0f, TimeToNextSpawn - Time.deltaTime);
 
             if (decisionTask == null)
             {
@@ -93,30 +93,29 @@ namespace TowerDefense.Main.Managers.WaveSpawners
                 return;
             }
 
-            if (timeToNextSpawn <= 0f && decisionTask.IsCompleted)
+            if (TimeToNextSpawn <= 0f && decisionTask.IsCompleted)
             {
                 List<UnitType> wave = TakeDecision();
                 decisionTask = null;
                 isSpawning = true;
                 StartCoroutine(SpawnWave(wave));
-                timeToNextSpawn = timeBetweenWaves;
+                TimeToNextSpawn = TimeBetweenWaves;
             }
         }
 
 
         private IAttackDecisionStrategy CreateStrategy()
         {
-            TimeSpan timeLimit = TimeSpan.FromSeconds(TimeBetweenWaves * decisionTimeShare);
             int? strategySeed = useSeed ? seed : (int?)null;
 
             switch (decisionAlgorithm)
             {
                 case AttackerDecisionAlgorithm.NsgaII:
-                    return new NsgaIIAttackStrategy(timeLimit, strategySeed, difficultyLevel, minDifficultyLevel, adaptiveDifficulty, targetCastleDamage, regulatorStep);
+                    return new NsgaIIAttackStrategy(strategySeed, difficultyLevel, minDifficultyLevel, adaptiveDifficulty, targetCastleDamage, regulatorStep);
                 case AttackerDecisionAlgorithm.LegacyGa:
-                    return new LegacyGaAttackStrategy(timeLimit, strategySeed);
+                    return new LegacyGaAttackStrategy(strategySeed);
                 default:
-                    return new OriginalGaAttackStrategy(timeLimit, strategySeed);
+                    return new OriginalGaAttackStrategy(strategySeed);
             }
         }
 
@@ -124,7 +123,8 @@ namespace TowerDefense.Main.Managers.WaveSpawners
         {
             AttackerSnapshot snapshot = new AttackerSnapshot(unlockScheduleController.UnlockedUnits, unlockScheduleController.UnitPrices, CollectBuiltTowers(), Mathf.Max(0, Economy.Instance.AttackerMoney), CreateSimulationRequest());
             decisionSnapshot = snapshot;
-            decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot));
+            TimeSpan timeLimit = TimeSpan.FromSeconds(TimeBetweenWaves * decisionTimeShare);
+            decisionTask = Task.Run(() => decisionStrategy.Decide(snapshot, timeLimit));
         }
 
         private List<UnitType> TakeDecision()
