@@ -35,6 +35,13 @@ namespace TowerDefense.Main.UI.UnitMenu
         public static string currencySymbol = "$";
 
 
+        [Header("Unlock Schedule")]
+        [SerializeField]
+        private bool usingUnlockSchedule = true;
+        [SerializeField]
+        private UnlockScheduleController unlockScheduleController;
+
+
         void Start()
         {
             foreach (var unitShopComponent in UnitShopComponents)
@@ -44,6 +51,31 @@ namespace TowerDefense.Main.UI.UnitMenu
 
             gridLayout.constraintCount = 1;
             iconExpand.sprite = spriteCollapsed;
+
+            if (!usingUnlockSchedule)
+                return;
+
+            if (unlockScheduleController == null)
+                unlockScheduleController = FindAnyObjectByType<UnlockScheduleController>();
+            if (unlockScheduleController != null)
+                unlockScheduleController.NewTypesUnlocked += RefreshLocks;
+            RefreshLocks();
+        }
+
+        private void OnDestroy()
+        {
+            if (unlockScheduleController != null)
+                unlockScheduleController.NewTypesUnlocked -= RefreshLocks;
+        }
+
+        private void RefreshLocks()
+        {
+            foreach (var unitShopComponent in UnitShopComponents)
+            {
+                UnitType unit = unitShopComponent.UnitType;
+                bool isLocked = unlockScheduleController != null && !unlockScheduleController.IsUnlocked(unit);
+                unitShopComponent.ApplyLockState(isLocked, unlockScheduleController != null ? unlockScheduleController.GetWaveNumberForUnlock(unit) : null);
+            }
         }
 
         public void SwitchExpand()
@@ -66,14 +98,11 @@ namespace TowerDefense.Main.UI.UnitMenu
 
         public bool AddUnit(UnitType unit, int price, int countAddUnits = 1)
         {
-            if (PlayerStats.GetPlayerMoney() < price * countAddUnits)
+            if (!Economy.Instance.TryBuyUnits(price, countAddUnits))
                 return false;
 
             for (int i = 0; i < countAddUnits; i++)
-            {
                 units.Add(unit);
-                PlayerStats.AddPlayerMoney(-price);
-            }
 
             return true;
         }
@@ -84,10 +113,8 @@ namespace TowerDefense.Main.UI.UnitMenu
                 return false;
 
             for (int i = 0; i < countSubUnits; i++)
-            {
                 units.RemoveAt(units.LastIndexOf(unit));
-                PlayerStats.AddPlayerMoney(price);
-            }
+            Economy.Instance.CancelUnitsPurchase(price, countSubUnits);
 
             return true;
         }

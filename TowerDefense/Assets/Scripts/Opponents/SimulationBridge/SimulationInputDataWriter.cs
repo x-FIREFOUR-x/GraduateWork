@@ -131,7 +131,6 @@ namespace TowerDefense.Opponents.SimulationBridge
                 CastleDamage = unit.Damage,
                 MaxPathOffset = unit.MaxRandomPathOffset,
                 TravelHeightOffset = unit.OffsetStartPosY,
-                SpeedRecoveryTime = unit.TimeReturnSpeed,
                 ForkStrategy = ForkStrategyOf(unit.UnitType)
             };
 
@@ -172,6 +171,7 @@ namespace TowerDefense.Opponents.SimulationBridge
                     spec.AttackKind = AttackKind.Beam;
                     spec.BeamDamagePerSecond = mage.DamageInSecond();
                     spec.SlowPercent = mage.PercentSlowing;
+                    spec.SlowDuration = mage.SlowDuration;
                     break;
                 case CatapultTower catapult:
                     CatapultStone stone = catapult.ProjectilePrefab.GetComponent<CatapultStone>();

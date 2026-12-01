@@ -17,6 +17,9 @@ namespace TowerDefense.Opponents.Defender.Evaluation
     public sealed class DefenceSimulationFitness : IFitnessFunction<DefenderGene>, INamedFitnessValues
     {
         public const int DefenceObjectiveIndex = 0;
+        public const int BalanceObjectiveIndex = 1;
+
+        private const double AverageAttackScoreWeight = 0.1;
 
         private static readonly string[] ValueNames = { "defence", "balance", "remainingBudget", "robustness" };
 
@@ -24,9 +27,9 @@ namespace TowerDefense.Opponents.Defender.Evaluation
         private readonly SimulationEvaluator _evaluator;
         private readonly DefenceHeuristicFitness _heuristicFitness;
         private readonly IReadOnlyList<PlacedTower> _builtTowers;
-        private readonly IReadOnlyList<UnitType> _expectedWave;
+        private readonly IReadOnlyList<IReadOnlyList<UnitType>> _attackScenarios;
         private readonly IReadOnlyList<UnitType> _threatUnits;
-        private readonly double _attackScoreWithoutNewTowers;
+        private readonly double _maxScenarioAttackScoreWithoutNewTowers;
 
         public int FitnessValueCount => ValueNames.Length;
 
@@ -41,11 +44,11 @@ namespace TowerDefense.Opponents.Defender.Evaluation
             _evaluator = new SimulationEvaluator(snapshot.Simulation);
             _heuristicFitness = new DefenceHeuristicFitness(snapshot, balanceWeight, fireDensityWeight);
             _builtTowers = snapshot.Simulation.BuiltTowers;
-            _expectedWave = snapshot.ExpectedWave;
+            _attackScenarios = ScenariosReachingCastle(snapshot.AttackScenarios);
             _threatUnits = snapshot.UnitTypesUnlockedByAttacker.Count > 0
                 ? snapshot.UnitTypesUnlockedByAttacker
                 : Enum.GetValues(typeof(UnitType)).Cast<UnitType>().ToList();
-            _attackScoreWithoutNewTowers = _evaluator.AttackScore(_builtTowers, _expectedWave);
+            _maxScenarioAttackScoreWithoutNewTowers = MaxScenarioAttackScore(_builtTowers);
         }
 
         public double EvaluateGene(DefenderGene gene) => _heuristicFitness.Value(new[] { gene });
@@ -69,7 +72,31 @@ namespace TowerDefense.Opponents.Defender.Evaluation
                     towers.Add(tower);
             }
 
-            return _attackScoreWithoutNewTowers - _evaluator.AttackScore(towers, _expectedWave);
+            return _maxScenarioAttackScoreWithoutNewTowers - MaxScenarioAttackScore(towers);
+        }
+
+        private IReadOnlyList<IReadOnlyList<UnitType>> ScenariosReachingCastle(IReadOnlyList<IReadOnlyList<UnitType>> attackScenarios)
+        {
+            List<IReadOnlyList<UnitType>> scenariosReachingCastle = attackScenarios
+                .Where(scenario => _evaluator.CastleDamage(_builtTowers, scenario) > 0)
+                .ToList();
+            return scenariosReachingCastle.Count > 0 ? scenariosReachingCastle : attackScenarios;
+        }
+
+        private double MaxScenarioAttackScore(IReadOnlyList<PlacedTower> towers)
+        {
+            if (_attackScenarios.Count == 0)
+                return 0;
+
+            double maxAttackScore = double.MinValue;
+            double attackScoreSum = 0;
+            foreach (IReadOnlyList<UnitType> scenario in _attackScenarios)
+            {
+                double attackScore = _evaluator.AttackScore(towers, scenario);
+                maxAttackScore = Math.Max(maxAttackScore, attackScore);
+                attackScoreSum += attackScore;
+            }
+            return maxAttackScore + AverageAttackScoreWeight * attackScoreSum / _attackScenarios.Count;
         }
 
         private double Robustness(IReadOnlyList<DefenderGene> genes)

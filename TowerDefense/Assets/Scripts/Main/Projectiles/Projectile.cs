@@ -40,10 +40,11 @@ namespace TowerDefense.Main.Projectiles
 
         protected abstract void HitTarget();
 
-        protected void SpawnHitEffect(Vector3 position, Quaternion rotation)
+        protected GameObject SpawnHitEffect(Vector3 position, Quaternion rotation)
         {
             GameObject effect = Instantiate(effectHitPrefab, position, rotation);
             Destroy(effect, effectLifetime);
+            return effect;
         }
 
         // The projectile goes; its trail is left behind to fade out on its own

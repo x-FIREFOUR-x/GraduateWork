@@ -50,13 +50,17 @@ namespace TowerDefense.Main.UI
         private void Awake()
         {
             deltaMoneyStartPosition = deltaMoneyText.rectTransform.anchoredPosition;
-            shownMoney = PlayerStats.GetPlayerMoney();
+        }
+
+        private void Start()
+        {
+            shownMoney = Economy.Instance.PlayerMoney;
             moneyText.text = Format(shownMoney);
         }
 
         private void Update()
         {
-            int money = PlayerStats.GetPlayerMoney();
+            int money = Economy.Instance.PlayerMoney;
             if (money != shownMoney)
             {
                 if (Time.timeSinceLevelLoad >= noAnimationTimeAfterSceneLoad)

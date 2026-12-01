@@ -1469,8 +1469,8 @@ RectTransform:
   m_Children:
   - {fileID: 339227461}
   - {fileID: 1798182449}
-  - {fileID: 1236481850}
   - {fileID: 1420801598}
+  - {fileID: 1236481850}
   m_Father: {fileID: 1979527122}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -1493,8 +1493,9 @@ MonoBehaviour:
   towerShopComponents:
   - {fileID: 8789245204320603151}
   - {fileID: 1798182450}
-  - {fileID: 1236481851}
   - {fileID: 1420801599}
+  - {fileID: 1236481851}
+  unlockScheduleController: {fileID: 1900000003}
 --- !u!114 &869074695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2507,7 +2508,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8789245204523515723, guid: ffad9946b7be11e4587bde86b93d34a9, type: 3}
       propertyPath: m_RootOrder
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8789245204523515723, guid: ffad9946b7be11e4587bde86b93d34a9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2801,7 +2802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8789245204523515723, guid: ffad9946b7be11e4587bde86b93d34a9, type: 3}
       propertyPath: m_RootOrder
-      value: 3
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8789245204523515723, guid: ffad9946b7be11e4587bde86b93d34a9, type: 3}
       propertyPath: m_AnchorMax.y
@@ -3553,8 +3554,10 @@ GameObject:
   m_Component:
   - component: {fileID: 1900000002}
   - component: {fileID: 1900000003}
+  - component: {fileID: 2110826531}
+  - component: {fileID: 2110826539}
   m_Layer: 0
-  m_Name: UnlockScheduleController
+  m_Name: MatchState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4138,52 +4141,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2101387946}
   m_CullTransparentMesh: 1
---- !u!1 &2110826530
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2110826532}
-  - component: {fileID: 2110826531}
-  m_Layer: 0
-  m_Name: PlayerStats
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
 --- !u!114 &2110826531
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2110826530}
+  m_GameObject: {fileID: 1900000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a9f180cec126bb5499c46c023ab7efbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerIsDefenderSerialize: 1
-  startMoney: 100
---- !u!4 &2110826532
-Transform:
+  <IsDefender>k__BackingField: 1
+--- !u!114 &2110826539
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2110826530}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_GameObject: {fileID: 1900000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b13a955dcd450a9ea63f58e612295a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  economySettings: {fileID: 11400000, guid: ec3e6ce23c074ebcb924a9e16c4541fe, type: 2}
+  unlockScheduleController: {fileID: 1900000003}
+  playerSide: {fileID: 2110826531}
+  endBuilding: {fileID: 3497745517377867849}
 --- !u!1001 &3497745517377867847
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4606,7 +4592,6 @@ SceneRoots:
   - {fileID: 1654633876}
   - {fileID: 2059914250}
   - {fileID: 1900000002}
-  - {fileID: 2110826532}
   - {fileID: 1068742689}
   - {fileID: 2036813347}
   - {fileID: 611982519}

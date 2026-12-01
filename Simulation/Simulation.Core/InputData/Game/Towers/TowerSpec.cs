@@ -23,6 +23,7 @@ namespace Simulation.InputData.Game.Towers
         public float SwingTime;
         public float BeamDamagePerSecond;
         public float SlowPercent;
+        public float SlowDuration;
 
         public float DamagePerSecond
         {

@@ -29,7 +29,7 @@ namespace TowerDefense.Opponents.Defender.State
 
         public int Budget { get; }
         public SimulationRequest Simulation { get; }
-        public IReadOnlyList<UnitType> ExpectedWave { get; }
+        public IReadOnlyList<IReadOnlyList<UnitType>> AttackScenarios { get; }
 
         public IReadOnlyList<DefenderGene> CandidateGenes { get; }
 
@@ -44,7 +44,7 @@ namespace TowerDefense.Opponents.Defender.State
             PathCoverageMap coverageMap,
             int budget,
             SimulationRequest simulation,
-            IEnumerable<UnitType> expectedWave)
+            IEnumerable<IEnumerable<UnitType>> attackScenarios)
         {
             if (availableTowers == null)
                 throw new ArgumentNullException(nameof(availableTowers));
@@ -70,7 +70,9 @@ namespace TowerDefense.Opponents.Defender.State
             CoverageMap = coverageMap ?? throw new ArgumentNullException(nameof(coverageMap));
             Budget = budget;
             Simulation = simulation ?? throw new ArgumentNullException(nameof(simulation));
-            ExpectedWave = (expectedWave ?? throw new ArgumentNullException(nameof(expectedWave))).ToList();
+            AttackScenarios = (attackScenarios ?? throw new ArgumentNullException(nameof(attackScenarios)))
+                .Select(scenario => (IReadOnlyList<UnitType>)(scenario ?? throw new ArgumentException("Attack scenario must not be null.", nameof(attackScenarios))).ToList())
+                .ToList();
             CandidateGenes = AvailableTowers
                 .SelectMany(tower => FreeCells.Select(cell => new DefenderGene(tower, cell)))
                 .ToList();

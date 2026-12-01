@@ -98,7 +98,7 @@ namespace Simulation.Combat.Engine
                 return;
 
             target.SlowPercent = tower.Spec.SlowPercent;
-            target.SlowTimer = target.Spec.SpeedRecoveryTime;
+            target.SlowTimer = tower.Spec.SlowDuration;
         }
 
         private void ShootAt(SimTower tower)

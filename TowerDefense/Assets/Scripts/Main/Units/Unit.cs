@@ -6,7 +6,7 @@ using TowerDefense.Main.Units.Squad;
 using TowerDefense.Main.Map.Path;
 using TowerDefense.Main.Map.Buildings;
 using TowerDefense.Storage;
-using TowerDefense.Opponents.Attacker.State;
+using TowerDefense.Main.Managers;
 
 
 namespace TowerDefense.Main.Units
@@ -35,9 +35,7 @@ namespace TowerDefense.Main.Units
         private float speed;
         protected float SpeedFactor { get { return speed / StartSpeed; } }
 
-        [field: SerializeField]
-        public float TimeReturnSpeed { get; private set; } = 1f;
-        private float currentTimeReturnSpeed = 0;
+        private float slowTimeLeft = 0;
 
         [field: SerializeField]
         public int Damage { get; private set; } = 10;
@@ -57,10 +55,10 @@ namespace TowerDefense.Main.Units
         public PathGraphNode PreviousNode { get; private set; }
         public PathGraphNode TargetNode { get; private set; }
         private IForkPathChoiceStrategy forkPathChoiceStrategy;
-        private float movedDistance = 0;
 
         protected bool IsSuccessor { get; private set; }
         private bool hasSuccessor;
+        private bool reachedCastle;
 
         public bool CanBeTargeted { get; protected set; } = true;
         private Vector3 bodyCenter;
@@ -141,13 +139,12 @@ namespace TowerDefense.Main.Units
             Vector3 direction = targetPosition - position;
             transform.Translate(direction.normalized * speed * Time.deltaTime, Space.World);
 
-            movedDistance += (direction.normalized * speed * Time.deltaTime).magnitude;
-
             if (Mathf.Abs(Vector3.Distance(position, targetPosition)) <= NodeReachDistance)
             {
                 if (!TryGetNextPathNode())
                 {
                     DamageEndBuilding();
+                    reachedCastle = true;
                     Die();
                 }
 
@@ -227,7 +224,6 @@ namespace TowerDefense.Main.Units
             TargetNode = previous.TargetNode;
             pathOffset = previous.pathOffset;
             TravelHeight = previous.TravelHeight - previous.OffsetStartPosY + OffsetStartPosY;
-            movedDistance = previous.movedDistance;
             model.rotation = previous.model.rotation;
             ApplyHealthMultiplier(previous.healthMultiplier);
 
@@ -240,8 +236,8 @@ namespace TowerDefense.Main.Units
             isDead = true;
             Destroy(gameObject);
 
-            if (AttackerBudget.Instance != null && !hasSuccessor)
-                AttackerBudget.Instance.AddDistanceMovedUnit(movedDistance);
+            if (Economy.Instance != null && !hasSuccessor)
+                Economy.Instance.ReportUnitFinished(reachedCastle ? Damage : 0);
         }
 
         private void DamageEndBuilding()
@@ -258,9 +254,9 @@ namespace TowerDefense.Main.Units
 
         private void UpdateSpeed()
         {
-            currentTimeReturnSpeed -= Time.deltaTime;
+            slowTimeLeft -= Time.deltaTime;
 
-            if (currentTimeReturnSpeed <= 0f)
+            if (slowTimeLeft <= 0f)
             {
                 speed = StartSpeed;
             }
@@ -297,11 +293,11 @@ namespace TowerDefense.Main.Units
             }
         }
 
-        public void Slow(float percentSlowing)
+        public void Slow(float percentSlowing, float duration)
         {
             speed = StartSpeed * (1 - percentSlowing);
 
-            currentTimeReturnSpeed = TimeReturnSpeed;
+            slowTimeLeft = duration;
         }
 
         public void ApplyHealthMultiplier(float multiplier)

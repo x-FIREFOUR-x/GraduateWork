@@ -151,9 +151,9 @@ namespace TowerDefense.Main.Managers.TowerBuilders
                 unlockScheduleController.UnlockedUnits,
                 TargetShares,
                 coverageMap,
-                Mathf.Max(0, PlayerStats.MoneyDefender),
+                Mathf.Max(0, Economy.Instance.DefenderMoney),
                 CreateSimulationRequest(builtTowers),
-                ExpectedWave());
+                AttackScenarios());
 
             if (snapshot.CandidateGenes.Count == 0)
             {
@@ -171,17 +171,42 @@ namespace TowerDefense.Main.Managers.TowerBuilders
             return new SimulationRequest(inputPath, builtTowers.Select(SimulationTowerPlacementConverter.Of), int.MaxValue, waveSpawner.WaveNumber);
         }
 
-        private List<UnitType> ExpectedWave()
+        private List<List<UnitType>> AttackScenarios()
+        {
+            var attackScenarios = new List<List<UnitType>> { ExpectedNextWave() };
+            foreach (UnitType unit in UnitTypesWithinForecast())
+            {
+                int scenarioCost = Economy.Instance.AttackerBudgetAfterWaves(WaveCountUntilUnlock(unit));
+                attackScenarios.Add(Enumerable.Repeat(unit, Mathf.Max(1, scenarioCost / unlockScheduleController.UnitPrices[unit])).ToList());
+            }
+            return attackScenarios;
+        }
+
+        private int WaveCountUntilUnlock(UnitType unit)
+        {
+            int unlockWaveNumber = unlockScheduleController.GetWaveNumberForUnlock(unit) ?? waveSpawner.WaveNumber;
+            return Mathf.Max(0, unlockWaveNumber - waveSpawner.WaveNumber);
+        }
+
+        private IEnumerable<UnitType> UnitTypesWithinForecast()
+        {
+            return unlockScheduleController.UnlockedUnitsAt(waveSpawner.WaveNumber + waveNumbersForThreatForecast);
+        }
+
+        private List<UnitType> ExpectedNextWave()
         {
             List<UnitType> wave = waveSpawner.LastWave.ToList();
-            List<UnitType> missingUnitTypes = unlockScheduleController.UnlockedUnitsAt(waveSpawner.WaveNumber + waveNumbersForThreatForecast).Where(unit => !wave.Contains(unit)).ToList();
-            if (missingUnitTypes.Count == 0)
+            List<UnitType> newUnitTypes = UnitTypesWithinForecast().Where(unit => !wave.Contains(unit)).ToList();
+            if (newUnitTypes.Count == 0)
                 return wave;
 
-            int waveCost = Mathf.Max(wave.Sum(unit => unlockScheduleController.UnitPrices.TryGetValue(unit, out int price) ? price : 0), PlayerStats.MoneyAttacker);
-            int costPerMissingUnit = waveCost / (missingUnitTypes.Count + (wave.Count > 0 ? 1 : 0));
-            foreach (UnitType unit in missingUnitTypes)
-                wave.AddRange(Enumerable.Repeat(unit, Mathf.Max(1, costPerMissingUnit / unlockScheduleController.UnitPrices[unit])));
+            int newUnitsTypesPriceSum = newUnitTypes.Sum(unit => unlockScheduleController.UnitPrices[unit]);
+            foreach (UnitType unit in newUnitTypes)
+            {
+                int priceUnitType = unlockScheduleController.UnitPrices[unit];
+                int costForUnitType = Economy.Instance.AttackerMoney * priceUnitType / newUnitsTypesPriceSum;
+                wave.AddRange(Enumerable.Repeat(unit, Mathf.Max(1, costForUnitType / priceUnitType)));
+            }
             return wave;
         }
 
@@ -214,13 +239,14 @@ namespace TowerDefense.Main.Managers.TowerBuilders
         private void BuildTower(TowerType towerType, TowerTile tile)
         {
             Tower tower = towersStorage.Towers[(int)towerType].GetComponent<Tower>();
+            if (!Economy.Instance.TryBuyTower(tower.Price))
+                return;
+
             GameObject towerObj = Instantiate(tower.gameObject, tile.GetTowerBuildPosition(), tile.transform.rotation);
             tile.Tower = towerObj;
 
             GameObject effect = Instantiate(effectBuildingPrefab, tile.GetTowerBuildPosition(), tile.transform.rotation);
             Destroy(effect, timeEffectBuilding);
-
-            PlayerStats.AddDefenderMoney(-tower.Price);
         }
 
         private List<Vector2Int> CollectFreeCells()

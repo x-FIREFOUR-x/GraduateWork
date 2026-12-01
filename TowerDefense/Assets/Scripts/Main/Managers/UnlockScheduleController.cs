@@ -37,6 +37,8 @@ namespace TowerDefense.Main.Managers
 
         public IReadOnlyDictionary<TowerType, int> TowerPrices { get; private set; } = new Dictionary<TowerType, int>();
 
+        public event Action NewTypesUnlocked;
+
 
         private void Awake()
         {
@@ -50,9 +52,47 @@ namespace TowerDefense.Main.Managers
             towersUnlockScheduleStorage = LoadIfMissing(towersUnlockScheduleStorage);
             if (towersUnlockScheduleStorage != null)
                 (TowerUnlockScheduleRecords, TowerPrices) = RegisterUnlockRecords(towersUnlockScheduleStorage.TowerUnlockScheduleRecords, Resources.Load<TowersStorage>(nameof(TowersStorage)).Towers, (Tower tower) => tower.Price);
+
+            if (waveSpawner != null)
+                waveSpawner.WaveNumberChanged += OnWaveNumberChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (waveSpawner != null)
+                waveSpawner.WaveNumberChanged -= OnWaveNumberChanged;
+        }
+
+        private void OnWaveNumberChanged(int waveNumber)
+        {
+            if (UnlocksAtWave(UnitUnlockScheduleRecords, waveNumber) || UnlocksAtWave(TowerUnlockScheduleRecords, waveNumber))
+                NewTypesUnlocked?.Invoke();
+        }
+
+        private static bool UnlocksAtWave<TType>(List<UnlockScheduleRecord<TType>> unlocksScheduleRecords, int waveNumber) where TType : Enum
+        {
+            return unlocksScheduleRecords.Any(unlock => unlock.WaveNumber == waveNumber);
         }
 
         public IReadOnlyList<UnitType> UnlockedUnitsAt(int waveNumber) => UnlockedTypesAt(UnitUnlockScheduleRecords, waveNumber);
+
+        public bool IsUnlocked(UnitType unit) => GetWaveNumberForUnlock(unit) <= CurrentWaveNumber;
+
+        public bool IsUnlocked(TowerType tower) => GetWaveNumberForUnlock(tower) <= CurrentWaveNumber;
+
+        public int? GetWaveNumberForUnlock(UnitType unit) => GetWaveNumberForUnlock(UnitUnlockScheduleRecords, unit);
+
+        public int? GetWaveNumberForUnlock(TowerType tower) => GetWaveNumberForUnlock(TowerUnlockScheduleRecords, tower);
+
+        private static int? GetWaveNumberForUnlock<TType>(List<UnlockScheduleRecord<TType>> unlocksScheduleRecords, TType type) where TType : Enum
+        {
+            foreach (UnlockScheduleRecord<TType> unlock in unlocksScheduleRecords)
+            {
+                if (EqualityComparer<TType>.Default.Equals(unlock.Type, type))
+                    return unlock.WaveNumber;
+            }
+            return null;
+        }
 
         private static TStorage LoadIfMissing<TStorage>(TStorage storage) where TStorage : ScriptableObject
         {
